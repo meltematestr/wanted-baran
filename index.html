@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WANTED: Leaving for the USA!</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Rye&family=Special+Elite&display=swap');
+
+        body {
+            background-color: #efe6d5;
+            background-image: radial-gradient(rgba(0,0,0,0.05) 15%, transparent 16%), radial-gradient(rgba(0,0,0,0.05) 15%, transparent 16%);
+            background-size: 60px 60px;
+            background-position: 0 0, 30px 30px;
+            font-family: 'Special Elite', monospace;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            padding: 20px;
+            margin: 0;
+        }
+
+        .poster {
+            background-color: #f4ecd8;
+            border: 15px solid #3c2a21;
+            box-shadow: 0 0 20px rgba(0,0,0,0.3);
+            padding: 30px;
+            max-width: 550px;
+            width: 100%;
+            text-align: center;
+            position: relative;
+            box-sizing: border-box;
+        }
+
+        .poster::before {
+            content: "";
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            border: 2px solid #3c2a21;
+            margin: 5px;
+            pointer-events: none;
+        }
+
+        h1 {
+            font-family: 'Rye', cursive;
+            font-size: 3.5rem;
+            margin: 0;
+            color: #3c2a21;
+            letter-spacing: 5px;
+        }
+
+        .reward {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #7a1c1c;
+            margin: 10px 0;
+            border-top: 3px double #3c2a21;
+            border-bottom: 3px double #3c2a21;
+            padding: 5px 0;
+        }
+
+        .profile-pic {
+            width: 80%;
+            max-width: 320px;
+            aspect-ratio: 1 / 1; 
+            border: 5px solid #3c2a21;
+            background-color: #ddd;
+            margin: 20px auto;
+            object-fit: cover;
+            filter: grayscale(100%) sepia(30%) contrast(120%);
+        }
+
+        .details {
+            text-align: left;
+            font-size: 1.1rem;
+            line-height: 1.6;
+            color: #3c2a21;
+            margin-bottom: 20px;
+        }
+
+        .updates-container {
+            margin-top: 30px;
+            border-top: 4px dashed #3c2a21;
+            padding-top: 20px;
+        }
+
+        h2 {
+            font-family: 'Rye', cursive;
+            color: #3c2a21;
+            margin-top: 0;
+        }
+
+        #update-form {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        #sighting-input {
+            flex: 1;
+            padding: 10px;
+            border: 2px solid #3c2a21;
+            background: #fffdf9;
+            font-family: 'Special Elite', monospace;
+            font-size: 1rem;
+        }
+
+        #sighting-input:focus {
+            outline: none;
+            background: #fff;
+        }
+
+        button {
+            background-color: #3c2a21;
+            color: #f4ecd8;
+            border: none;
+            padding: 10px 20px;
+            font-family: 'Rye', cursive;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        button:hover {
+            background-color: #5c3d2e;
+        }
+
+        .updates-list {
+            max-height: 250px;
+            overflow-y: auto;
+            text-align: left;
+            padding: 10px;
+            background: rgba(0,0,0,0.03);
+            border: 1px solid rgba(0,0,0,0.1);
+        }
+
+        .update-item {
+            padding: 8px 5px;
+            border-bottom: 1px dashed rgba(0,0,0,0.2);
+            font-size: 0.95rem;
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="poster">
+        <h1>WANTED</h1>
+        <div class="reward">REWARD: 1,000,000 $</div>
+        
+        <img src="baran.png" alt="Suspect Picture" class="profile-pic">
+
+        <div class="details">
+            <strong>NAME:</strong> Baran Şiyar<br>
+            <strong>ALIASES:</strong> The Green Card Bandit, The Kurdish Cowboy<br>
+            <strong>LAST SEEN:</strong> Packing bags in Turkey, dreaming of American fast food.<br>
+            <strong>CHARGES:</strong> Abandoning his friends for the United States of America. 
+        </div>
+
+        <div class="updates-container">
+            <h2>LIVE SIGHTINGS</h2>
+            <form id="update-form">
+                <input type="text" id="sighting-input" placeholder="Where did you spot him? Max 100 chars..." maxlength="100" required>
+                <button type="submit">REPORT</button>
+            </form>
+            <div class="updates-list" id="updates-list">
+                <div class="update-item"><em>No sightings reported yet.</em></div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+
+    <script>
+        const bannedWords = ["rape", "rapist", "tecavüz", "terör", "terrorist"];
+
+        // youre a geek if youre reading this
+        function filterText(text) {
+            let filtered = text;
+            bannedWords.forEach(word => {
+                const regex = new RegExp(`\\b${word}\\b`, 'gi');
+                filtered = filtered.replace(regex, "****");
+            });
+            return filtered;
+        }
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyDv2w3qQtshezANvJIfqWF-fh4acM4Vy2s",
+            authDomain: "wanted-baran.firebaseapp.com",
+            databaseURL: "https://wanted-baran-default-rtdb.europe-west1.firebasedatabase.app",
+            projectId: "wanted-baran",
+            storageBucket: "wanted-baran.firebasestorage.app",
+            messagingSenderId: "1051190633742",
+            appId: "1:1051190633742:web:d7768567594c4e9e23635f"
+        };
+        
+        if (firebaseConfig.apiKey !== "YOUR_API_KEY") {
+            firebase.initializeApp(firebaseConfig);
+            const database = firebase.database();
+            const sightingsRef = database.ref('sightings');
+
+            sightingsRef.on('value', (snapshot) => {
+                const list = document.getElementById('updates-list');
+                list.innerHTML = ''; 
+                
+                const data = snapshot.val();
+                if (data) {
+                    Object.values(data).reverse().forEach(item => {
+                        const div = document.createElement('div');
+                        div.className = 'update-item';
+                        div.innerHTML = `<strong>[${item.time}]:</strong> ${item.text}`;
+                        list.appendChild(div);
+                    });
+                } else {
+                    list.innerHTML = '<div class="update-item"><em>No sightings reported yet.</em></div>';
+                }
+            });
+
+            document.getElementById('update-form').addEventListener('submit', function(e) {
+                e.preventDefault();
+                const input = document.getElementById('sighting-input');
+                let userText = input.value.trim();
+                
+                if(userText) {
+                    const cleanText = filterText(userText);
+                    const now = new Date();
+                    const timeString = now.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+
+                    sightingsRef.push({
+                        text: cleanText,
+                        time: timeString
+                    });
+
+                    input.value = ''; 
+                }
+            });
+        } else {
+            document.getElementById('update-form').addEventListener('submit', function(e) {
+                e.preventDefault();
+                const input = document.getElementById('sighting-input');
+                let cleanText = filterText(input.value.trim());
+                const list = document.getElementById('updates-list');
+                
+                if(list.innerText.includes("No sightings")) list.innerHTML = '';
+                
+                const div = document.createElement('div');
+                div.className = 'update-item';
+                div.innerHTML = `<strong>[Local Test]:</strong> ${cleanText}`;
+                list.insertBefore(div, list.firstChild);
+                input.value = '';
+            });
+        }
+    </script>
+</body>
+</html>
