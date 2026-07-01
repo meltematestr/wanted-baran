@@ -89,6 +89,15 @@
             font-family: 'Rye', cursive;
             color: #3c2a21;
             margin-top: 0;
+            margin-bottom: 5px;
+        }
+
+        .disclaimer {
+            font-size: 0.8rem;
+            color: #5c3d2e;
+            font-style: italic;
+            opacity: 0.8;
+            margin-bottom: 15px;
         }
 
         #update-form {
@@ -165,6 +174,8 @@
 
         <div class="updates-container">
             <h2>LIVE SIGHTINGS</h2>
+            <div class="disclaimer">(Only the last 50 reports are displayed on this wire)</div>
+            
             <form id="update-form">
                 <input type="text" id="sighting-input" placeholder="Where did you spot him? Max 100 chars..." maxlength="100" required>
                 <button type="submit">REPORT</button>
@@ -181,7 +192,6 @@
     <script>
         const bannedWords = ["rape", "rapist", "tecavüz", "terör", "terrorist"];
 
-        // youre a geek if youre reading this
         function filterText(text) {
             let filtered = text;
             bannedWords.forEach(word => {
@@ -203,7 +213,9 @@
         
         firebase.initializeApp(firebaseConfig);
         const database = firebase.database();
-        const sightingsRef = database.ref('sightings');
+        
+        // Capped query to retrieve only the last 50 items
+        const sightingsRef = database.ref('sightings').limitToLast(50);
 
         sightingsRef.on('value', (snapshot) => {
             const list = document.getElementById('updates-list');
@@ -232,7 +244,8 @@
                 const now = new Date();
                 const timeString = now.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
 
-                sightingsRef.push({
+                // We push to the root base collection directly
+                database.ref('sightings').push({
                     text: cleanText,
                     time: timeString
                 });
@@ -242,5 +255,4 @@
         });
     </script>
 </body>
-</html>
 </html>
